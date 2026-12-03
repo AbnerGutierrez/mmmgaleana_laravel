@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'required' => 'El campo :attribute es obligatorio.',
+    'required_with' => 'El campo :attribute es obligatorio cuando se proporciona :values.',
+    'email' => 'El campo :attribute debe ser un correo electrónico válido.',
+    'string' => 'El campo :attribute debe ser texto.',
+    'confirmed' => 'La confirmación de :attribute no coincide.',
+    'unique' => 'El valor de :attribute ya está en uso.',
+    'prohibited' => 'No se permite modificar el campo :attribute.',
+    'current_password' => 'La contraseña actual no es correcta.',
+    'boolean' => 'El campo :attribute debe ser verdadero o falso.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'enum' => 'El valor de :attribute no es válido.',
+    'in' => 'El valor de :attribute no es válido.',
+    'image' => 'El archivo :attribute debe ser una imagen válida.',
+    'mimes' => 'El archivo :attribute debe tener uno de estos formatos: :values.',
+    'uploaded' => 'No se pudo subir el archivo :attribute.',
+    'regex' => 'El formato de :attribute no es válido.',
+    'url' => 'El campo :attribute debe ser un enlace HTTP o HTTPS válido.',
+    'date_format' => 'El campo :attribute debe tener el formato :format.',
+    'after' => 'El campo :attribute debe ser posterior a :date.',
+    'max' => ['string' => 'El campo :attribute admite hasta :max caracteres.', 'file' => 'El archivo :attribute no debe superar :max KB.', 'numeric' => 'El campo :attribute no debe superar :max.'],
+    'min' => ['string' => 'El campo :attribute debe tener al menos :min caracteres.', 'numeric' => 'El campo :attribute debe ser al menos :min.'],
+    'password' => ['letters' => 'La contraseña debe incluir letras.', 'numbers' => 'La contraseña debe incluir números.'],
+    'attributes' => ['name' => 'nombre', 'email' => 'correo electrónico', 'password' => 'contraseña', 'current_password' => 'contraseña actual', 'title' => 'título', 'body' => 'contenido', 'excerpt' => 'extracto', 'cover' => 'portada', 'cover_alt' => 'descripción de portada', 'image' => 'imagen', 'image_alt' => 'descripción de imagen', 'role' => 'rol', 'is_active' => 'estado de cuenta', 'message' => 'mensaje', 'starts_at' => 'hora de inicio', 'ends_at' => 'hora de fin', 'day' => 'día', 'sort_order' => 'orden'],
+];

@@ -1,0 +1,6 @@
+@extends('layouts.panel')
+@section('title', 'Mi perfil · MMM Galeana')
+@section('panel')
+<h1>Perfil y contraseña</h1><form class="card" method="POST" action="{{ route('user.profile.update') }}">@csrf @method('PATCH')<h2>Datos personales</h2><label>Nombre<input name="name" value="{{ old('name', auth()->user()->name) }}" autocomplete="name" required maxlength="120"></label><label>Correo electrónico<input type="email" name="email" value="{{ old('email', auth()->user()->email) }}" autocomplete="email" required maxlength="255"></label><p class="help">Si cambias el correo, deberás verificar la nueva dirección.</p><button class="button" type="submit">Guardar datos</button></form>
+<form class="card" method="POST" action="{{ route('user.password.update') }}">@csrf @method('PUT')<h2>Cambiar contraseña</h2><label>Contraseña actual<input type="password" name="current_password" autocomplete="current-password" required></label><label>Nueva contraseña<input type="password" name="password" autocomplete="new-password" minlength="12" required></label><p class="help">Mínimo 12 caracteres, incluyendo letras y números.</p><label>Confirmar nueva contraseña<input type="password" name="password_confirmation" autocomplete="new-password" minlength="12" required></label><button class="button" type="submit">Actualizar contraseña</button></form>
+@endsection
