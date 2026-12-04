@@ -14,6 +14,13 @@ use Illuminate\Support\Facades\Storage;
 
 class ChurchContentTest extends ChurchTestCase
 {
+    public function test_home_shows_preparation_page_without_creating_church_content(): void
+    {
+        ChurchProfile::query()->delete();
+        $this->get('/')->assertOk()->assertSee('Sitio en preparación');
+        $this->assertSame(0, ChurchProfile::count());
+    }
+
     public function test_about_cards_link_to_dedicated_pages_without_repeating_content_on_home(): void
     {
         foreach (['concilio', 'fundadores'] as $key) {

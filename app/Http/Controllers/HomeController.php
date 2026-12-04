@@ -13,8 +13,13 @@ class HomeController extends Controller
 {
     public function __invoke()
     {
+        $profile = ChurchProfile::find(1);
+        if (! $profile) {
+            return view('public.setup');
+        }
+
         return view('public.home', [
-            'profile' => ChurchProfile::findOrFail(1),
+            'profile' => $profile,
             'announcements' => Announcement::where('is_active', true)->latest('id')->get(),
             'sections' => LandingSection::orderBy('sort_order')->get(),
             'pastors' => Pastor::where('is_visible', true)->orderBy('sort_order')->limit(1)->get(),
