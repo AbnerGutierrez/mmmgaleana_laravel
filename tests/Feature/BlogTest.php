@@ -21,7 +21,8 @@ class BlogTest extends ChurchTestCase
         $this->assertSame($editor->id, $post->fresh()->last_editor_id);
         $this->post('/admin/blogs/'.$post->id.'/publicar')->assertRedirect();
         $this->get('/blogs/'.$post->slug)->assertOk()->assertSee('Editado por otro administrador');
-        $this->get('/')->assertSee('Editado por otro administrador');
+        $this->get('/blogs')->assertSee('Editado por otro administrador');
+        $this->get('/')->assertDontSee('Editado por otro administrador');
         $this->get('/sitemap.xml')->assertSee($post->slug);
         $this->post('/admin/blogs/'.$post->id.'/retirar')->assertRedirect();
         $this->get('/blogs/'.$post->slug)->assertNotFound();

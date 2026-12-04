@@ -1,5 +1,56 @@
 import './bootstrap';
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+if (document.body.classList.contains('landing-page') && !reducedMotion.matches && 'IntersectionObserver' in window) {
+    const revealElements = document.querySelectorAll([
+        '.welcome-about-heading', '.welcome-about-card', '.about-topic',
+        '.motto-inner > *', '.story-row > :not(.section-anchor)',
+        '#servicios .section-heading', '.schedule-grid > .schedule',
+        '#contacto > *', '.location-inner > *',
+        '.announcements-heading', '.announcement-card',
+    ].map((selector) => `.landing-page ${selector}`).join(', '));
+
+    const reveal = (element) => {
+        element.classList.add('is-revealed');
+        observer.unobserve(element);
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) reveal(entry.target);
+        });
+    }, { threshold: 0, rootMargin: '0px 0px -32px 0px' });
+
+    revealElements.forEach((element) => {
+        // Stagger cards in each row without delaying entire sections.
+        if (element.matches('.about-topic, .schedule, .announcement-card')) {
+            const index = Array.from(element.parentElement.children).indexOf(element);
+            element.style.setProperty('--reveal-delay', `${Math.min(index, 3) * 70}ms`);
+        }
+
+        element.classList.add('scroll-reveal');
+        if (element.getBoundingClientRect().bottom <= 0) reveal(element);
+        else observer.observe(element);
+    });
+
+    // Keyboard navigation must reveal content immediately, even before scrolling.
+    document.addEventListener('focusin', (event) => {
+        const element = event.target.closest('.scroll-reveal');
+        if (element) {
+            element.style.setProperty('--reveal-delay', '0ms');
+            reveal(element);
+        }
+    });
+
+    reducedMotion.addEventListener('change', ({ matches }) => {
+        if (matches) {
+            revealElements.forEach(reveal);
+            observer.disconnect();
+        }
+    });
+}
+
 if (document.querySelector('[data-blog-editor]')) {
     import('./blog-editor').then(({ mountBlogEditors }) => mountBlogEditors()).catch(() => {
         document.querySelectorAll('[data-blog-editor]').forEach((root) => {
@@ -12,7 +63,23 @@ const siteMenu = document.getElementById('content-menu');
 const siteMenuTrigger = document.querySelector('[data-site-menu-open]');
 
 if (siteMenu && siteMenuTrigger) {
+    let closing = false;
+
+    const closeSiteMenu = async () => {
+        if (!siteMenu.open || closing) return;
+
+        closing = true;
+        siteMenu.classList.add('is-closing');
+        siteMenuTrigger.classList.remove('is-open');
+
+        await Promise.allSettled(siteMenu.getAnimations().map((animation) => animation.finished));
+        if (siteMenu.open) siteMenu.close();
+    };
+
     siteMenuTrigger.addEventListener('click', () => {
+        if (siteMenu.open) return;
+
+        siteMenu.classList.remove('is-closing');
         siteMenu.showModal();
         siteMenuTrigger.classList.add('is-open');
         siteMenuTrigger.setAttribute('aria-expanded', 'true');
@@ -25,10 +92,17 @@ if (siteMenu && siteMenuTrigger) {
             event.clientX < bounds.left || event.clientX > bounds.right ||
             event.clientY < bounds.top || event.clientY > bounds.bottom
         );
-        if (outside || event.target.closest('[data-site-menu-close], a')) siteMenu.close();
+        if (outside || event.target.closest('[data-site-menu-close], a')) closeSiteMenu();
+    });
+
+    siteMenu.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeSiteMenu();
     });
 
     siteMenu.addEventListener('close', () => {
+        closing = false;
+        siteMenu.classList.remove('is-closing');
         siteMenuTrigger.classList.remove('is-open');
         siteMenuTrigger.setAttribute('aria-expanded', 'false');
         if (!document.querySelector('dialog[open]')) document.body.classList.remove('drawer-open');

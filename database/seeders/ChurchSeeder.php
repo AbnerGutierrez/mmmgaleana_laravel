@@ -17,7 +17,7 @@ class ChurchSeeder extends Seeder
             'introduction' => 'Una comunidad cristiana comprometida con la fe, el servicio y el amor al prójimo. Te esperamos en Galeana, Morelos, para compartir la Palabra de Dios.',
             'motto' => 'Yo y mi casa serviremos a Jehová · Josué 24:15',
             'address' => 'Mariano Matamoros 55, Vicente Guerrero, 62785 San Nicolás Galeana, Morelos.',
-            'phone' => '527341243576', 'email' => 'mmmgaleana@gmail.com',
+            'phone' => '527341243576', 'email' => 'contacto@mmmgaleana.com',
             'maps_url' => 'https://www.google.com/maps/search/?api=1&query=Mariano+Matamoros+55+San+Nicolas+Galeana+Morelos',
         ]);
         foreach ([

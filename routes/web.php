@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\ContactController;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::name('public.')->group(function () {
     Route::get('/', HomeController::class)->name('home');
+    Route::get('/nosotros/pastores', [AboutController::class, 'pastors'])->name('pastors');
+    Route::get('/nosotros/{section}', [AboutController::class, 'show'])->whereIn('section', ['concilio', 'fundadores'])->name('about.show');
     Route::get('/blogs', [BlogController::class, 'index'])->name('blogs.index');
     Route::get('/blogs/{slug}', [BlogController::class, 'show'])->name('blogs.show');
     Route::post('/contacto', ContactController::class)->middleware('throttle:3,1')->name('contact');
@@ -26,6 +29,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     });
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
+        Route::resource('anuncios', Admin\AnnouncementController::class)->except('show')->parameters(['anuncios' => 'announcement'])->names('announcements');
+        Route::patch('/anuncios/{announcement}/estado', [Admin\AnnouncementController::class, 'status'])->name('announcements.status');
         Route::resource('blogs', Admin\BlogController::class)->except('show');
         Route::post('/blogs/{blog}/publicar', [Admin\BlogPublicationController::class, 'store'])->name('blogs.publish');
         Route::post('/blogs/{blog}/retirar', [Admin\BlogPublicationController::class, 'destroy'])->name('blogs.unpublish');
@@ -37,6 +42,7 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
         Route::patch('/usuarios/{usuario}', [SuperAdmin\UserController::class, 'update'])->name('users.update');
         foreach ([
             'iglesia' => SuperAdmin\ChurchProfileController::class,
+            'lema' => SuperAdmin\MottoController::class,
             'secciones' => SuperAdmin\LandingSectionController::class,
             'pastores' => SuperAdmin\PastorController::class,
             'horarios' => SuperAdmin\ServiceScheduleController::class,

@@ -15,6 +15,9 @@ abstract class ChurchTestCase extends TestCase
     protected function beforeRefreshingDatabase(): void
     {
         $connection = config('database.default');
+        if ($connection === 'sqlite' && config('database.connections.sqlite.database') !== ':memory:') {
+            throw new \RuntimeException('Las pruebas SQLite solo pueden usar :memory:. Revisa la configuración en caché antes de ejecutar pruebas.');
+        }
         if ($connection === 'mysql' && config('database.connections.mysql.database') !== 'mmmgaleana_test') {
             throw new \RuntimeException('Las pruebas MySQL solo pueden usar la base desechable mmmgaleana_test.');
         }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ChurchContentRequest;
 use App\Support\ChurchContent;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
 abstract class ContentController extends Controller
@@ -16,7 +17,7 @@ abstract class ContentController extends Controller
         [$model, $title, $fields] = ChurchContent::get($kind = $this->kind());
         Gate::authorize('viewAny', $model);
 
-        return view('superadmin.content.index', compact('kind', 'title', 'fields') + ['items' => $model::all()]);
+        return view('superadmin.content.index', compact('kind', 'title', 'fields') + ['items' => $this->contentQuery()->get()]);
     }
 
     public function create()
@@ -30,8 +31,8 @@ abstract class ContentController extends Controller
 
     public function edit(int $id)
     {
-        [$model, $title, $fields] = ChurchContent::get($kind = $this->kind());
-        $item = $model::findOrFail($id);
+        [, $title, $fields] = ChurchContent::get($kind = $this->kind());
+        $item = $this->contentQuery()->findOrFail($id);
         Gate::authorize('update', $item);
 
         return view('superadmin.content.form', compact('kind', 'title', 'fields', 'item'));
@@ -49,8 +50,7 @@ abstract class ContentController extends Controller
 
     public function update(ChurchContentRequest $request, int $id)
     {
-        [$model] = ChurchContent::get($this->kind());
-        $item = $model::findOrFail($id);
+        $item = $this->contentQuery()->findOrFail($id);
         Gate::authorize('update', $item);
         $item->update($this->data($request));
 
@@ -66,6 +66,13 @@ abstract class ContentController extends Controller
         $item->delete();
 
         return back()->with('status', 'Contenido eliminado.');
+    }
+
+    private function contentQuery(): Builder
+    {
+        [$model] = ChurchContent::get($kind = $this->kind());
+
+        return $model::query()->when($kind === 'secciones', fn ($query) => $query->where('key', '!=', 'lema'));
     }
 
     private function data(ChurchContentRequest $request): array

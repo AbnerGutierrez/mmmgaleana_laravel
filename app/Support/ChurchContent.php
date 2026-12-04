@@ -13,11 +13,14 @@ class ChurchContent
     {
         return [
             'iglesia' => [ChurchProfile::class, 'Información de la iglesia', [
-                'name' => ['Nombre', 'text'], 'introduction' => ['Presentación', 'textarea'], 'motto' => ['Lema', 'text'],
+                'name' => ['Nombre', 'text'], 'introduction' => ['Presentación', 'textarea'],
                 'address' => ['Dirección', 'text'], 'phone' => ['Teléfono internacional (solo números)', 'tel'], 'email' => ['Correo de contacto', 'email'],
                 'maps_url' => ['Enlace de Google Maps', 'url'], 'facebook_url' => ['Facebook', 'url'], 'instagram_url' => ['Instagram', 'url'],
             ]],
-            'secciones' => [LandingSection::class, 'Secciones de la landing', [
+            'lema' => [LandingSection::class, 'Lema', [
+                'motto' => ['Lema', 'text'], 'title' => ['Título', 'text'], 'body' => ['Contenido', 'textarea'], 'image' => ['Imagen', 'file'], 'image_alt' => ['Descripción de imagen', 'text'],
+            ]],
+            'secciones' => [LandingSection::class, 'Contenido de la landing y páginas', [
                 'title' => ['Título', 'text'], 'body' => ['Contenido', 'textarea'], 'image' => ['Imagen', 'file'], 'image_alt' => ['Descripción de imagen', 'text'], 'sort_order' => ['Orden', 'number'],
             ]],
             'pastores' => [Pastor::class, 'Pastores', [

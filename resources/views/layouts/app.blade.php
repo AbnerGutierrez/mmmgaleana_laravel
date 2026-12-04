@@ -4,9 +4,9 @@
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}">
-    <title>{{ trim($__env->yieldContent('title', 'MMM Galeana · Fe y comunidad')) }}</title>
+    <title>{{ trim($__env->yieldContent('title', 'Movimiento Misionero Mundial Galeana')) }}</title>
     <meta name="description" content="{{ trim($__env->yieldContent('description', 'Conoce la Iglesia Cristiana Movimiento Misionero Mundial en Galeana, Morelos. Nuestra historia, pastores, horarios y reflexiones de fe.')) }}">
-    @if(request()->routeIs('public.home', 'public.blogs.*'))
+    @if(request()->routeIs('public.*'))
         <link rel="canonical" href="{{ url()->current() }}">
         <meta property="og:title" content="{{ trim($__env->yieldContent('title', 'Iglesia Cristiana MMM Galeana')) }}">
         <meta property="og:description" content="{{ trim($__env->yieldContent('description', 'Una comunidad de fe en Galeana, Morelos. Conócenos y acompáñanos.')) }}">
@@ -16,6 +16,7 @@
     @else
         <meta name="robots" content="noindex, nofollow">
     @endif
+    <script src="https://kit.fontawesome.com/936db2940f.js" crossorigin="anonymous"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">

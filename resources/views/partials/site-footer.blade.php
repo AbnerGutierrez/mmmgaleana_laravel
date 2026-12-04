@@ -9,7 +9,7 @@
             <li><a href="{{ route('public.home') }}#heroCarousel">Inicio</a></li>
             <li><a href="{{ route('public.home') }}#conocenos">Conócenos</a></li>
             <li><a href="{{ route('public.home') }}#acerca">Nosotros</a></li>
-            <li><a href="{{ route('public.home') }}#acerca">Historia</a></li>
+            <li><a href="{{ route('public.about.show', 'concilio') }}">Historia</a></li>
             <li><a href="{{ route('public.home') }}#contacto">Contacto</a></li>
             <li><a href="https://mmmoficial.org/oficiales-internacionales/" target="_blank" rel="noopener noreferrer">Oficiales</a></li>
         </ul></nav>
