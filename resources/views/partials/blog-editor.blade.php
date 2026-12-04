@@ -19,8 +19,8 @@
         <button type="button" data-editor-action="orderedList" aria-pressed="false">1. Lista</button>
         <button type="button" data-editor-action="blockquote" aria-pressed="false">Cita</button>
         <button type="button" data-editor-action="clear">Quitar formato</button>
-        <button type="button" data-editor-action="undo" aria-label="Deshacer">↶</button>
-        <button type="button" data-editor-action="redo" aria-label="Rehacer">↷</button>
+        <button type="button" data-editor-action="undo" aria-label="Deshacer"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+        <button type="button" data-editor-action="redo" aria-label="Rehacer"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
     </div>
     <textarea id="blog-body" name="body" rows="18" required maxlength="100000" aria-describedby="blog-editor-help">{{ old('body', $post->body ?? '') }}</textarea>
     <div class="blog-editor-surface prose" data-editor-surface hidden></div>

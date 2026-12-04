@@ -1,7 +1,7 @@
 @extends('layouts.panel')
 @section('title', $title.' · MMM Galeana')
 @section('panel')
-<a class="text-link" href="{{ route('superadmin.'.$kind.'.index') }}">← {{ $title }}</a><h1>{{ $item->exists ? 'Editar' : 'Agregar' }} contenido</h1>
+<a class="text-link" href="{{ route('superadmin.'.$kind.'.index') }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ $title }}</a><h1>{{ $item->exists ? 'Editar' : 'Agregar' }} contenido</h1>
 <form class="card" method="POST" enctype="multipart/form-data" action="{{ $item->exists ? route('superadmin.'.$kind.'.update', $item->id) : route('superadmin.'.$kind.'.store') }}">@csrf @if($item->exists) @method('PUT') @endif
 @foreach($fields as $name => [$label, $type])
     @php($value = old($name, $item->$name))
