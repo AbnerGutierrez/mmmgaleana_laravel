@@ -5,7 +5,7 @@
         <div class="announcements-grid">
             @foreach($announcements as $announcement)
                 <article class="announcement-card">
-                    @if($announcement->image_path)<img class="announcement-image" src="{{ Storage::url($announcement->image_path) }}" alt="{{ $announcement->image_alt }}" loading="lazy">@endif
+                    @if($announcement->image_path)<img class="announcement-image" src="{{ Storage::disk('public')->url($announcement->image_path) }}" alt="{{ $announcement->image_alt }}" loading="lazy">@endif
                     <div class="announcement-copy"><span class="announcement-label"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Para nuestra comunidad</span><h3>{{ $announcement->title }}</h3><p>{{ $announcement->body }}</p></div>
                 </article>
             @endforeach

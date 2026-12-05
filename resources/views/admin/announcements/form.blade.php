@@ -7,7 +7,7 @@
     @csrf @if($announcement->exists) @method('PUT') @endif
     <label>Título<input name="title" value="{{ old('title', $announcement->title) }}" required maxlength="255"></label>
     <label>Información del anuncio<textarea name="body" rows="7" required maxlength="10000">{{ old('body', $announcement->body) }}</textarea></label>
-    @if($announcement->image_path)<img class="form-image" src="{{ Storage::url($announcement->image_path) }}" alt="{{ $announcement->image_alt }}">@endif
+    @if($announcement->image_path)<img class="form-image" src="{{ Storage::disk('public')->url($announcement->image_path) }}" alt="{{ $announcement->image_alt }}">@endif
     <label>Imagen opcional (JPEG, PNG o WebP, máximo 5 MB)<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
     <label>Descripción de la imagen<input name="image_alt" value="{{ old('image_alt', $announcement->image_alt) }}" maxlength="255"></label>
     <input type="hidden" name="is_active" value="0">

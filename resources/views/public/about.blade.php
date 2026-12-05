@@ -10,7 +10,7 @@
             <h1>{{ $section->title }}</h1>
             <div class="about-detail-body">{{ $section->body }}</div>
         </div>
-        <img @class(['about-detail-image', 'about-detail-image--logo' => $section->key === 'concilio' && !$section->image_path]) src="{{ $section->image_path ? Storage::url($section->image_path) : asset($section->key === 'concilio' ? 'images/logo_mmm_2026_02.png' : 'images/fundadores.jpg') }}" alt="{{ $section->image_alt ?: $section->title }}">
+        <img @class(['about-detail-image', 'about-detail-image--logo' => $section->key === 'concilio' && !$section->image_path]) src="{{ $section->image_path ? Storage::disk('public')->url($section->image_path) : asset($section->key === 'concilio' ? 'images/logo_mmm_2026_02.png' : 'images/fundadores.jpg') }}" alt="{{ $section->image_alt ?: $section->title }}">
     </div>
 </section>
 @endsection

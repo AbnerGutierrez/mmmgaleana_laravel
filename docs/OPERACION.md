@@ -40,14 +40,15 @@ Sesiones y caché usan la base de datos. Las migraciones incluyen también las t
 ## Uso del panel
 
 - `/cuenta`: panel personal; `/cuenta/perfil`: nombre, correo y contraseña. Cambiar el correo exige una nueva verificación.
+- `/admin/devocionales`: administradores y superadministradores pueden crear, editar, eliminar, activar y desactivar devocionales. Cada uno requiere título, libro principal (por ejemplo, Salmos 23), foto JPEG/PNG/WebP de hasta 5 MB y descripción de la foto. Los activos aparecen en tarjetas debajo del lema, del más reciente al más antiguo; sin activos, la sección se oculta. Eliminar un devocional borra su foto actual del disco público; si falla el borrado, se cancela la eliminación. Las fotos reemplazadas se conservan para limpieza manual.
 - `/admin`: resumen; `/admin/blogs`: artículos. Cualquier administrador puede editar los artículos de los demás. El autor original se conserva y se registra el último editor.
 - Guardar conserva el estado actual del artículo. Publicar y retirar son acciones independientes que trabajan sobre la última versión guardada. Tras la primera publicación el slug no puede cambiar, incluso después de retirar el artículo.
-- Eliminar artículos usa eliminación lógica; sus imágenes se conservan. No hay interfaz de restauración en esta versión.
+- Eliminar artículos desde el panel usa eliminación lógica y borra su portada actual del disco público (`storage/app/public`). Si falla el borrado de la portada, se cancela la eliminación y se muestra un error. No hay interfaz de restauración en esta versión; restaurar un registro no recupera su imagen eliminada.
 - `/superadmin/usuarios`: consultar cuentas, cambiar roles y suspenderlas. No se permite cambiar el rol o estado propios. Las cuentas suspendidas no pueden entrar al panel ni continuar con una sesión existente.
 - `/superadmin/iglesia`: nombre, presentación, lema, dirección, teléfono, correo y enlaces.
 - `/superadmin/secciones`: portada, nosotros, concilio, fundadores y lema. En portada el título es la primera frase grande y el contenido es la segunda frase resaltada. Las claves de sección son fijas.
 - `/superadmin/pastores` y `/superadmin/horarios`: crear, editar, ordenar, ocultar o eliminar elementos.
-- Imágenes: JPEG, PNG o WebP de hasta 5 MB, acompañadas de descripción. Los archivos reemplazados se conservan para no invalidar respaldos o registros de artículos eliminados; revisar y depurar archivos huérfanos manualmente cuando corresponda.
+- Imágenes: JPEG, PNG o WebP de hasta 5 MB, acompañadas de descripción. Los archivos reemplazados se conservan; revisar y depurar archivos huérfanos manualmente cuando corresponda. Al eliminar un blog se borra únicamente su portada actual; las portadas anteriores y las de blogs eliminados antes de este cambio requieren limpieza manual.
 
 Los seeders no crean usuarios ni artículos ficticios. Se pueden repetir sin sobrescribir los textos y horarios editados; recrean registros institucionales iniciales que se hayan eliminado. Las fotografías y el logotipo incluidos provienen de la página actual: `https://mmmgaleana.com/images/`. No se dispone del repositorio Astro original.
 
@@ -72,6 +73,16 @@ La configuración fuerza el nombre `mmmgaleana_test`: `RefreshDatabase` reconstr
 
 ## Despliegue y respaldos
 
+Para incorporar los devocionales en una instalación existente, subir los nuevos archivos y los cambios de rutas y vistas, y ejecutar desde la raíz del proyecto:
+
+```bash
+php artisan migrate --force
+php artisan route:clear
+php artisan view:clear
+```
+
+La migración `2026_12_05_000001_create_devotionals_table.php` agrega una tabla sin contenido de ejemplo. No hace falta ejecutar seeders ni regenerar el enlace `storage`. Si el despliegue utiliza caché de rutas, regenerarla con `php artisan route:cache` después de actualizar.
+
 1. Preparar un hosting con PHP compatible y raíz web en `public/`; configurar HTTPS, `APP_URL`, SMTP, `APP_ENV=production`, `APP_DEBUG=false` y `SESSION_SECURE_COOKIE=true`.
 2. Respaldar datos y archivos. Instalar con `composer install --no-dev --optimize-autoloader`, compilar con `npm ci` y `npm run build`, y ejecutar `php artisan migrate --force` y `php artisan storage:link`.
 3. En una primera instalación cargar contenido con `php artisan db:seed --force` y crear el superadministrador. No regenerar `APP_KEY` al actualizar.
@@ -79,6 +90,27 @@ La configuración fuerza el nombre `mmmgaleana_test`: `RefreshDatabase` reconstr
 5. Revisar el sitio de pruebas y las anclas `#nosotros`, `#servicios`, `#contacto`, `#ubicacion` y `#pastores` antes de cambiar el dominio. También se conservan `#concilio`, `#fundadores` y `#lema`. Revisar enlaces existentes adicionales con el código Astro si se facilita.
 
 Respaldar `database/database.sqlite`, `storage/app/public` y la clave de aplicación en un lugar protegido. Para una copia consistente de SQLite detener escrituras con modo mantenimiento y usar su API de backup o una herramienta de respaldo compatible con SQLite; una copia de un archivo activo puede ser inconsistente. Verificar periódicamente la restauración en otro entorno.
+
+## Imágenes subidas que no aparecen en Hostinger
+
+Las subidas usan el disco `public`, en `storage/app/public`. Guardar un artículo no comprueba que el servidor web pueda servir su imagen.
+
+1. En el administrador de archivos, comprobar que la imagen exista en `storage/app/public/blogs/` (o `church/` y `announcements/`, según el contenido). Si no existe, revisar permisos de escritura y `storage/logs/laravel.log`.
+2. En el `.env` del servidor, configurar `APP_URL` con el dominio real y HTTPS, sin `/public` ni `/storage`. Las vistas usan explícitamente el disco `public`; no es necesario cambiar `FILESYSTEM_DISK`. Sus imágenes usan URLs relativas `/storage/...`, que conservan el dominio, protocolo y puerto de la página, también al trabajar en local con `php artisan serve`.
+3. Desde la raíz del proyecto en la terminal SSH del servidor, ejecutar:
+
+   ```bash
+   php artisan config:clear
+   php artisan storage:link
+   php artisan config:cache
+   php artisan view:clear
+   ```
+
+4. Comprobar que `public/storage` sea un enlace a `storage/app/public` **del servidor**. Un enlace copiado de Windows puede conservar una ruta inválida. Si el comando indica que el enlace ya existe, inspeccionar su destino antes de reemplazarlo; no borrar una carpeta real que contenga imágenes.
+5. Si se copiaron los contenidos de `public/` a `public_html/`, el enlace debe estar en `public_html/storage`, apuntando a la ruta absoluta real de `storage/app/public`. El enlace creado en otra carpeta `public/` no publica los archivos en `public_html`. Preferir que la raíz web apunte directamente a `public/` del proyecto cuando el alojamiento lo permita.
+6. Abrir directamente la URL de una imagen: `https://TU-DOMINIO/storage/blogs/NOMBRE-REAL.jpg`. Un 404 orienta a archivo ausente, enlace incorrecto o raíz web equivocada; un 403 orienta a permisos o restricciones del servidor. PHP necesita escritura en `storage` y `bootstrap/cache`, y el servidor web necesita lectura de las imágenes y acceso a sus directorios; no usar permisos 777.
+
+Si el alojamiento rechaza enlaces simbólicos, confirmar esa restricción con soporte antes de cambiar la estrategia de almacenamiento. No exponer `storage/app/private` ni todo el directorio `storage`.
 
 ## Migración futura a MySQL o MariaDB
 

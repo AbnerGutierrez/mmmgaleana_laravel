@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BlogPostRequest;
 use App\Models\BlogPost;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class BlogController extends Controller
 {
@@ -58,7 +61,15 @@ class BlogController extends Controller
     public function destroy(BlogPost $blog)
     {
         Gate::authorize('delete', $blog);
-        $blog->delete();
+        DB::transaction(function () use ($blog) {
+            $blog->delete();
+
+            if ($blog->cover_path && ! Storage::disk('public')->delete($blog->cover_path)) {
+                throw ValidationException::withMessages([
+                    'cover' => 'No se pudo eliminar la portada. Revisa los permisos de almacenamiento e inténtalo de nuevo.',
+                ]);
+            }
+        });
 
         return redirect()->route('admin.blogs.index')->with('status', 'Artículo eliminado.');
     }

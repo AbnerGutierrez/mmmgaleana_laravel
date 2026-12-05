@@ -146,3 +146,36 @@ document.addEventListener('submit', (event) => {
     const message = event.target.dataset.confirm;
     if (message && !window.confirm(message)) event.preventDefault();
 });
+
+const imagePreview = document.getElementById('devotional-image-preview');
+
+if (imagePreview && typeof imagePreview.showModal === 'function') {
+    const photo = imagePreview.querySelector('.image-preview-photo');
+    const title = imagePreview.querySelector('#image-preview-title');
+
+    document.querySelectorAll('[data-image-preview]').forEach((trigger) => {
+        trigger.addEventListener('click', (event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            photo.src = trigger.href;
+            photo.alt = trigger.querySelector('img').alt;
+            title.textContent = trigger.dataset.imageTitle;
+            imagePreview.showModal();
+            document.body.classList.add('image-preview-open');
+        });
+    });
+
+    imagePreview.querySelector('[data-image-preview-close]').addEventListener('click', () => imagePreview.close());
+    imagePreview.addEventListener('click', (event) => {
+        const bounds = imagePreview.getBoundingClientRect();
+        if (event.target === imagePreview && (
+            event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom
+        )) imagePreview.close();
+    });
+    imagePreview.addEventListener('close', () => {
+        document.body.classList.remove('image-preview-open');
+        photo.removeAttribute('src');
+        photo.alt = '';
+    });
+}

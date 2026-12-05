@@ -4,10 +4,10 @@
     $pastor = $pastors->first();
     $post = $posts->first();
     $aboutCards = [
-        ['Nuestro concilio', 'Una obra de fe', route('public.about.show', 'concilio'), $concilio?->image_path ? Storage::url($concilio->image_path) : asset('images/logo_mmm_2026_02.png'), !$concilio?->image_path],
-        ['Nuestros fundadores', 'Nuestras raíces', route('public.about.show', 'fundadores'), $fundadores?->image_path ? Storage::url($fundadores->image_path) : asset('images/fundadores.jpg'), false],
-        ['Nuestros pastores', 'Fe y servicio', route('public.pastors'), $pastor?->image_path ? Storage::url($pastor->image_path) : asset('images/pastores.jpeg'), false],
-        ['Nuestro blog', 'Palabras para tu camino', route('public.blogs.index'), $post?->cover_path ? Storage::url($post->cover_path) : asset('images/hero-iglesia.png'), false],
+        ['Nuestro concilio', 'Una obra de fe', route('public.about.show', 'concilio'), $concilio?->image_path ? Storage::disk('public')->url($concilio->image_path) : asset('images/logo_mmm_2026_02.png'), !$concilio?->image_path],
+        ['Nuestros fundadores', 'Nuestras raíces', route('public.about.show', 'fundadores'), $fundadores?->image_path ? Storage::disk('public')->url($fundadores->image_path) : asset('images/fundadores.jpg'), false],
+        ['Nuestros pastores', 'Fe y servicio', route('public.pastors'), $pastor?->image_path ? Storage::disk('public')->url($pastor->image_path) : asset('images/pastores.jpeg'), false],
+        ['Nuestro blog', 'Palabras para tu camino', route('public.blogs.index'), $post?->cover_path ? Storage::disk('public')->url($post->cover_path) : asset('images/hero-iglesia.png'), false],
     ];
 @endphp
 <section id="acerca" class="about-topics" aria-labelledby="about-topics-heading">

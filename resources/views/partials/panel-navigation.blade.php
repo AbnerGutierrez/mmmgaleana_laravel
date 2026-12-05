@@ -4,6 +4,7 @@
 @if(auth()->user()->isAdmin())
     <p class="eyebrow">Comunidad local</p>
     <a href="{{ route('admin.announcements.index') }}" @if(request()->routeIs('admin.announcements.*')) aria-current="page" @endif>Anuncios locales <i class="fa-solid fa-bullhorn" aria-hidden="true"></i></a>
+    <a href="{{ route('admin.devotionals.index') }}" @if(request()->routeIs('admin.devotionals.*')) aria-current="page" @endif>Devocionales <i class="fa-solid fa-book-bible" aria-hidden="true"></i></a>
     <p class="eyebrow">Administración del blog</p>
     <a href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>Resumen del blog @include('partials.site-icon', ['icon' => 'chart'])</a>
     <a href="{{ route('admin.blogs.index') }}" @if(request()->routeIs('admin.blogs.*') && !request()->routeIs('admin.blogs.create')) aria-current="page" @endif>Artículos @include('partials.site-icon', ['icon' => 'news'])</a>

@@ -31,6 +31,61 @@ class BlogTest extends ChurchTestCase
         $this->assertSoftDeleted($post);
     }
 
+    public function test_deleting_a_blog_removes_only_its_cover_from_public_storage(): void
+    {
+        Storage::fake('public');
+        $admin = $this->account(Role::Admin);
+        $this->actingAs($admin)->post('/admin/blogs', $this->postData([
+            'cover' => UploadedFile::fake()->image('portada.jpg'),
+            'cover_alt' => 'Nuestra iglesia',
+        ]))->assertSessionHasNoErrors();
+        $post = BlogPost::firstOrFail();
+        Storage::disk('public')->put('blogs/otra-portada.jpg', 'otra imagen');
+
+        $this->delete('/admin/blogs/'.$post->id)->assertRedirect('/admin/blogs');
+
+        $this->assertSoftDeleted($post);
+        Storage::disk('public')->assertMissing($post->cover_path);
+        Storage::disk('public')->assertExists('blogs/otra-portada.jpg');
+    }
+
+    public function test_deleting_a_blog_with_a_missing_cover_still_succeeds(): void
+    {
+        Storage::fake('public');
+        $admin = $this->account(Role::Admin);
+        $post = $this->article($admin, ['cover_path' => 'blogs/missing.jpg']);
+
+        $this->actingAs($admin)->delete('/admin/blogs/'.$post->id)->assertRedirect('/admin/blogs');
+
+        $this->assertSoftDeleted($post);
+    }
+
+    public function test_blog_is_not_deleted_when_its_cover_cannot_be_removed(): void
+    {
+        $admin = $this->account(Role::Admin);
+        $post = $this->article($admin, ['cover_path' => 'blogs/portada.jpg']);
+        Storage::shouldReceive('disk')->once()->with('public')->andReturnSelf();
+        Storage::shouldReceive('delete')->once()->with($post->cover_path)->andReturn(false);
+
+        $this->actingAs($admin)->from('/admin/blogs')
+            ->delete('/admin/blogs/'.$post->id)
+            ->assertRedirect('/admin/blogs')->assertSessionHasErrors('cover');
+
+        $this->assertNotSoftDeleted($post);
+    }
+
+    public function test_unauthorized_users_cannot_delete_a_blog_or_its_cover(): void
+    {
+        Storage::fake('public');
+        $post = $this->article($this->account(Role::Admin), ['cover_path' => 'blogs/portada.jpg']);
+        Storage::disk('public')->put($post->cover_path, 'imagen');
+
+        $this->actingAs($this->account())->delete('/admin/blogs/'.$post->id)->assertForbidden();
+
+        $this->assertNotSoftDeleted($post);
+        Storage::disk('public')->assertExists($post->cover_path);
+    }
+
     public function test_slug_is_unique_and_stays_fixed_after_withdrawal(): void
     {
         $admin = $this->account(Role::Admin);
@@ -50,6 +105,31 @@ class BlogTest extends ChurchTestCase
         $this->post('/admin/blogs', $this->postData(['cover' => UploadedFile::fake()->image('large.jpg')->size(5121), 'cover_alt' => 'Portada']))->assertSessionHasErrors('cover');
         $this->post('/admin/blogs', $this->postData(['cover' => UploadedFile::fake()->image('portada.png'), 'cover_alt' => 'Nuestra iglesia']))->assertSessionHasNoErrors();
         Storage::disk('public')->assertExists(BlogPost::firstOrFail()->cover_path);
+    }
+
+    public function test_cover_urls_use_the_public_disk_instead_of_the_default_disk(): void
+    {
+        config([
+            'filesystems.default' => 'local',
+            'filesystems.disks.local.url' => 'https://private.example.test/files',
+            'filesystems.disks.public.url' => 'https://church.example.test/storage',
+        ]);
+
+        $admin = $this->account(Role::Admin);
+        $post = $this->article($admin, [
+            'cover_path' => 'blogs/portada.jpg',
+            'cover_alt' => 'Nuestra iglesia',
+            'status' => PostStatus::Published,
+            'published_at' => now(),
+        ]);
+        $url = 'https://church.example.test/storage/blogs/portada.jpg';
+
+        $this->get('/blogs')->assertOk()->assertSee('src="'.$url.'"', false);
+        $this->get('/blogs/'.$post->slug)->assertOk()
+            ->assertSee('src="'.$url.'"', false)
+            ->assertSee('property="og:image" content="'.$url.'"', false);
+        $this->actingAs($admin)->get('/admin/blogs/'.$post->id.'/edit')
+            ->assertOk()->assertSee('src="'.$url.'"', false);
     }
 
     public function test_public_markdown_and_publication_scope(): void

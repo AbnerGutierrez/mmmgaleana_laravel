@@ -130,6 +130,37 @@
 .post-card .eyebrow { font-size:.6rem; }
 .post-card h3 { font-family:var(--font-heading); font-size:1.8rem; }
 .post-card p:not(.eyebrow) { color:var(--muted); font-size:.85rem; }
+.devotionals-section { background:radial-gradient(ellipse at top left,#a05d294d,transparent 65%),#3c271d; }
+.devotionals-section .section-heading h2 { color:#fff8ee; }
+.devotionals-section .section-heading .eyebrow { color:#ffc47b; }
+.devotionals-section .section-heading>p { color:#ebd8c9; }
+.devotionals-section .blog-grid { align-items:stretch; }
+.devotional-card { min-width:0; overflow:hidden; border:1px solid #ffffff30; border-radius:16px; background:var(--paper); box-shadow:0 8px 24px #0002; transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
+.devotional-card-link { display:block; height:100%; color:var(--ink); cursor:zoom-in; }
+.devotional-card-link:hover { color:var(--ink); }
+.devotional-card-link:focus-visible { outline-offset:-4px; border-radius:16px; }
+.devotional-photo { position:relative; overflow:hidden; }
+.devotional-photo img { width:100%; height:230px; object-fit:cover; transition:transform .35s ease; }
+.devotional-photo-hint { position:absolute; right:12px; bottom:12px; display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:5px; background:#25150be6; color:#fff; font-size:.75rem; }
+.devotional-copy { padding:25px; }
+.devotional-copy .eyebrow { margin-bottom:8px; font-size:.6rem; }
+.devotional-copy>p:not(.eyebrow) { color:var(--muted); font-size:.9rem; }
+.devotional-copy h3 { margin-bottom:0; font-size:1.8rem; overflow-wrap:anywhere; }
+.devotional-card:focus-within { transform:translateY(-6px); border-color:var(--accent); box-shadow:0 16px 36px #0004; }
+@media (hover:hover) { .devotional-card:hover { transform:translateY(-6px); border-color:var(--accent); box-shadow:0 16px 36px #0004; }.devotional-card:hover .devotional-photo img { transform:scale(1.045); } }
+@media (prefers-reduced-motion:reduce) { .devotional-card,.devotional-photo img { transition:none; }.devotional-card:hover,.devotional-card:focus-within,.devotional-card:hover .devotional-photo img { transform:none; } }
+body.image-preview-open { overflow:hidden; }
+.image-preview { width:fit-content; max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); margin:auto; padding:20px; border:0; border-radius:12px; background:var(--paper); color:var(--ink); box-shadow:0 20px 80px #0006; }
+.image-preview[open] { display:flex; flex-direction:column; align-items:center; gap:16px; animation:image-preview-enter .32s cubic-bezier(.22,1,.36,1); }
+.image-preview::backdrop { background:#000c; }
+.image-preview[open]::backdrop { animation:image-preview-backdrop-enter .32s ease-out; }
+@keyframes image-preview-enter { from { opacity:0; transform:translateY(16px) scale(.96); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes image-preview-backdrop-enter { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .image-preview[open],.image-preview[open]::backdrop { animation:none; } }
+.image-preview-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; width:100%; }
+.image-preview-heading h2 { margin:0; font-size:1.1rem; overflow-wrap:anywhere; }
+.image-preview-close { flex-shrink:0; padding:8px 12px; border:1px solid var(--border-strong); border-radius:5px; background:var(--surface); }
+.image-preview-photo { display:block; width:auto; height:auto; max-width:100%; max-height:calc(100dvh - 160px); object-fit:contain; }
 .empty-state { grid-column:1/-1; padding:45px; border:1px dashed var(--border-strong); text-align:center; }
 .empty-state h2,.empty-state h3 { font-family:var(--font-heading); font-size:1.7rem; }
 .empty-state p { color:var(--muted); }

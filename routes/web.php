@@ -29,6 +29,8 @@ Route::middleware(['auth', 'active', 'verified'])->group(function () {
     });
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
+        Route::resource('devocionales', Admin\DevotionalController::class)->except('show')->parameters(['devocionales' => 'devotional'])->names('devotionals');
+        Route::patch('/devocionales/{devotional}/estado', [Admin\DevotionalController::class, 'status'])->name('devotionals.status');
         Route::resource('anuncios', Admin\AnnouncementController::class)->except('show')->parameters(['anuncios' => 'announcement'])->names('announcements');
         Route::patch('/anuncios/{announcement}/estado', [Admin\AnnouncementController::class, 'status'])->name('announcements.status');
         Route::resource('blogs', Admin\BlogController::class)->except('show');

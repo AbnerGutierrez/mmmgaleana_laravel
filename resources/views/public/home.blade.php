@@ -6,7 +6,7 @@
         @unless($hero?->image_path)
             <source media="(min-width: 768px)" srcset="{{ asset('images/lema_2026.jpg') }}">
         @endunless
-        <img src="{{ $hero?->image_path ? Storage::url($hero->image_path) : asset('images/Portada_Pagina_Web_Movil_Familia_2026.jpeg') }}" alt="{{ $hero?->image_alt ?: 'Lema 2026: la familia, diseño de Dios. Iglesia Cristiana MMM Galeana.' }}" fetchpriority="high">
+        <img src="{{ $hero?->image_path ? Storage::disk('public')->url($hero->image_path) : asset('images/Portada_Pagina_Web_Movil_Familia_2026.jpeg') }}" alt="{{ $hero?->image_alt ?: 'Lema 2026: la familia, diseño de Dios. Iglesia Cristiana MMM Galeana.' }}" fetchpriority="high">
     </picture>
     <h1 class="sr-only">{{ $profile->name }} · {{ $hero?->title ?: 'Bienvenido a casa' }}</h1>
     @if($hero?->body)<p class="sr-only">{{ $hero->body }}</p>@endif
@@ -29,7 +29,7 @@
                     <a class="welcome-about-link" href="#acerca">Ver más<span class="sr-only"> sobre nosotros</span></a>
                 </div>
                 <div class="welcome-about-photo">
-                    <img src="{{ $section->image_path ? Storage::url($section->image_path) : asset('images/conocenos.jpeg') }}" alt="{{ $section->image_alt ?: 'Nuestra congregación en Galeana' }}" loading="lazy" width="1280" height="960">
+                    <img src="{{ $section->image_path ? Storage::disk('public')->url($section->image_path) : asset('images/conocenos.jpeg') }}" alt="{{ $section->image_alt ?: 'Nuestra congregación en Galeana' }}" loading="lazy" width="1280" height="960">
                 </div>
             </div>
         </div>
@@ -37,9 +37,10 @@
     @include('partials.announcements')
     @include('partials.about-cards')
     @elseif($section->key === 'lema')
-    <section id="lema" class="motto-section"><div class="container motto-inner"><p class="eyebrow light">NUESTRO LEMA</p><h2>“{{ $profile->motto }}”</h2><h3>{{ $section->title }}</h3><p>{{ $section->body }}</p><picture class="motto-picture">@unless($section->image_path)<source media="(min-width: 768px)" srcset="{{ asset('images/lema_2026.jpg') }}">@endunless<img class="motto-image" src="{{ $section->image_path ? Storage::url($section->image_path) : asset('images/lema.jpeg') }}" alt="{{ $section->image_alt ?: 'Lema 2026 de la Iglesia Cristiana MMM Galeana' }}" loading="lazy"></picture></div></section>
+    <section id="lema" class="motto-section"><div class="container motto-inner"><p class="eyebrow light">NUESTRO LEMA</p><h2>“{{ $profile->motto }}”</h2><h3>{{ $section->title }}</h3><p>{{ $section->body }}</p><picture class="motto-picture">@unless($section->image_path)<source media="(min-width: 768px)" srcset="{{ asset('images/lema_2026.jpg') }}">@endunless<img class="motto-image" src="{{ $section->image_path ? Storage::disk('public')->url($section->image_path) : asset('images/lema.jpeg') }}" alt="{{ $section->image_alt ?: 'Lema 2026 de la Iglesia Cristiana MMM Galeana' }}" loading="lazy"></picture></div></section>
+    @include('partials.devotionals')
     @else
-    <section id="{{ $section->key }}" class="section container story-row"><p class="eyebrow">{{ $section->key === 'concilio' ? 'NUESTRA HISTORIA' : 'NUESTRAS RAÍCES' }}</p><div><h2>{{ $section->title }}</h2><p class="body-copy">{{ $section->body }}</p></div><img src="{{ $section->image_path ? Storage::url($section->image_path) : asset($section->key === 'concilio' ? 'images/logo_mmm_2026_02.png' : 'images/fundadores.jpg') }}" alt="{{ $section->image_alt ?: $section->title }}" loading="lazy"></section>
+    <section id="{{ $section->key }}" class="section container story-row"><p class="eyebrow">{{ $section->key === 'concilio' ? 'NUESTRA HISTORIA' : 'NUESTRAS RAÍCES' }}</p><div><h2>{{ $section->title }}</h2><p class="body-copy">{{ $section->body }}</p></div><img src="{{ $section->image_path ? Storage::disk('public')->url($section->image_path) : asset($section->key === 'concilio' ? 'images/logo_mmm_2026_02.png' : 'images/fundadores.jpg') }}" alt="{{ $section->image_alt ?: $section->title }}" loading="lazy"></section>
     @endif
 @endforeach
 <section id="servicios" class="section container"><div class="section-heading"><div><p class="eyebrow">NOS REUNIMOS PARA ADORAR</p><h2>Nos vemos en la iglesia</h2></div><p>Ven como eres.<br>Te esperamos con los brazos abiertos.</p></div><div class="schedule-grid">@foreach($schedules as $schedule)<article class="schedule"><span class="eyebrow">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><h3>{{ $schedule->day }}</h3><p>{{ $schedule->description }}</p><strong>{{ substr($schedule->starts_at, 0, 5) }} – {{ substr($schedule->ends_at, 0, 5) }}</strong><small>Hora de Morelos México</small></article>@endforeach</div></section>
